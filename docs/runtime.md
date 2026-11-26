@@ -758,6 +758,7 @@ Forms and menus handle Escape before the window.
 Focus a window title to use arrow keys for 10-pixel moves.
 Shift with an arrow key resizes the window by 10 pixels.
 The desktop scrolls when saved windows exceed the visible area.
+A saved layout scales on load to fill the visible area.
 
 `GET /api/workspaces` lists named documents.
 `PUT /api/workspaces/<uuid>` saves `{name, widgets}`.

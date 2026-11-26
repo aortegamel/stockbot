@@ -1168,7 +1168,9 @@ def test_named_workspace_windows_persist_native_geometry(browser: webdriver.Chro
     wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'section[aria-label="Financials · ORCL"]')))
     name = browser.find_element(By.CSS_SELECTOR, 'input[aria-label="Workspace name"]')
     assert name.get_attribute("value") == "Browser research"
-    assert geometry() == resized
+    # A load fits the saved layout to the visible area. The same saved file always fits the same way.
+    refitted = geometry()
+    assert refitted != resized
     assert browser.current_url.endswith("#/workspace/NVDA")
 
     # Maximize changes the visible size, not the saved geometry.
@@ -1183,7 +1185,7 @@ def test_named_workspace_windows_persist_native_geometry(browser: webdriver.Chro
     assert maximized["height"] == viewport["height"]
     ActionChains(browser).send_keys(Keys.ESCAPE).perform()
     wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'button[aria-label="Expand Financials · ORCL"]')))
-    assert geometry() == resized
+    assert geometry() == refitted
     assert saves.empty(), "Maximize and Escape must not write a workspace."
 
     create("Browser comparison")
@@ -1208,7 +1210,7 @@ def test_named_workspace_windows_persist_native_geometry(browser: webdriver.Chro
     )
     select_workspace("Browser research")
     wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'section[aria-label="Financials · ORCL"]')))
-    assert geometry() == resized
+    assert geometry() == refitted
     assert not browser.find_elements(By.CSS_SELECTOR, 'section[aria-label="Monthly returns · AAPL"]')
     select_workspace("Browser comparison")
     wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'section[aria-label="Monthly returns · AAPL"]')))
@@ -1219,7 +1221,7 @@ def test_named_workspace_windows_persist_native_geometry(browser: webdriver.Chro
     assert name.get_attribute("value") == "Browser comparison"
     select_workspace("Browser research")
     wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'section[aria-label="Financials · ORCL"]')))
-    assert geometry() == resized
+    assert geometry() == refitted
     assert saves.empty(), "Switching and refreshing must not write either workspace."
 
 

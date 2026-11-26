@@ -115,17 +115,19 @@ function applyReceipts(widgets: WorkspaceWidget[], events: AgentEvent[]): { widg
   }
   return { widgets: next, outcomes, changed: next.length !== widgets.length };
 }
-// A layout saved on a wider window is scaled once on load, so no column sits off-screen.
+// A saved layout is scaled once on load to fill the visible area, so no column sits off-screen
+// and a layout saved in a smaller window does not strand in the top-left corner.
 // WidgetGrid renders the desktop at max(1200 x 800, the viewport, extents + 40), so the budget
 // subtracts that 40 px margin. The saved file keeps its pixels until the user saves it again.
 function fitToWindow(doc: WorkspaceDoc): WorkspaceDoc {
+  if (doc.widgets.length === 0) return doc;
   const w = Math.max(1160, window.innerWidth - 98);
   const h = Math.max(760, window.innerHeight - 298);
   const right = Math.max(0, ...doc.widgets.map((widget) => widget.geometry.x + widget.geometry.width));
   const bottom = Math.max(0, ...doc.widgets.map((widget) => widget.geometry.y + widget.geometry.height));
-  const scale = Math.min(1, w / Math.max(right, 1), h / Math.max(bottom, 1));
-  // Flooring keeps the scaled extents inside the budget, so a reload never scales again.
-  if (scale > 0.999) return doc;
+  const scale = Math.min(w / Math.max(right, 1), h / Math.max(bottom, 1));
+  // Rounding leaves a fitted layout within 2 px of the budget; that must not rescale again.
+  if (Math.abs(scale - 1) < 0.005) return doc;
   return {
     ...doc,
     widgets: doc.widgets.map((widget) => ({
