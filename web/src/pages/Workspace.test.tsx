@@ -225,6 +225,18 @@ describe("Named workspace", () => {
     expect(container().querySelector('a[href="https://www.sec.gov/filing"]')).not.toBeNull();
   });
 
+  test("adds a futures panel with the default contract and no ticker form", async () => {
+    serve([widget("news")]);
+    await render(<Page />);
+    await add("futures");
+    expect(container().querySelector("iframe")).toBeNull();
+    expect(text()).toContain("CME futures");
+    expect(find<HTMLAnchorElement>('a[href*="tradingview.com/chart"]').href).toContain("symbol=CME_MINI%3AMESZ2026");
+    expect(container().querySelector('select[aria-label="Futures contract"]')).not.toBeNull();
+    expect(text()).toContain("Micro E-mini S&P 500 · Dec 2026");
+    expect(container().querySelector('[aria-label^="Ticker for Futures"]')).toBeNull();
+  });
+
   test("preserves geometry and ticker when replacing a panel, but removes obsolete chart settings", async () => {
     const server = serve([{ ...widget("price-volume"), params: { interval: "4h", style: "line" } }]);
     await render(<Page />);

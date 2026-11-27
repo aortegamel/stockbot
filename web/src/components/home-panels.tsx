@@ -10,7 +10,7 @@ const INDEXES = ["SPY", "QQQ", "DIA", "IWM", "CL=F", "GC=F", "^TNX"];
 const SUMMARY_KEY = "stockbot.home.summary";
 const SORTS: [MarketSort, string][] = [["chg_pct", "Chg %"], ["volume", "Volume"], ["short_pct", "Short %"]];
 
-type Load<T> = { data?: T; error?: string; retry: () => void };
+export type Load<T> = { data?: T; error?: string; retry: () => void };
 
 export const MarketRefreshContext = createContext(0);
 

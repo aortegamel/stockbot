@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { JSDOM } from "jsdom";
+import { tradingViewSymbol } from "../lib/futures";
 import TradingChart, { ChartControls, chartSettings, chartSrc, INTERVALS, STUDIES, STYLES } from "./trading-chart";
 
 const dom = new JSDOM(`<body><div id="root"></div></body>`, { url: "https://example.com/" });
@@ -94,6 +95,16 @@ describe("TradingChart", () => {
     expect(frame(root)?.title).toContain("NVDA");
     await rerender(<TradingChart sym="AAPL" />);
     await until(() => frame(root)?.src.includes("symbol=AAPL") ?? false);
+  });
+
+  test("shows an open-in-TradingView notice for a CME futures symbol", async () => {
+    const root = await mount(<TradingChart sym="MES=F" />);
+    expect(frame(root)).toBeNull();
+    expect(root.textContent).toContain("CME futures");
+    expect(control(root, "Open in TradingView")).not.toBeNull();
+    await rerender(<TradingChart sym="CME_MINI:MESZ2026" params={{ interval: "5m" }} />);
+    expect(frame(root)).toBeNull();
+    expect(root.textContent).toContain("CME_MINI:MESZ2026");
   });
 
   test("reports offline, empty-symbol, and widget-failure states with recovery", async () => {
@@ -208,6 +219,12 @@ describe("chart settings", () => {
     expect(intervals).toEqual(["5", "15", "60", "240", "D", "W"]);
     const styles = STYLES.map((style) => query(chartSrc("NVDA", { style })).get("style"));
     expect(styles).toEqual(["1", "2", "3"]);
+  });
+
+  test("maps a Yahoo futures proxy to its TradingView continuous symbol", () => {
+    expect(query(chartSrc(tradingViewSymbol("MES=F"))).get("symbol")).toBe("CME_MINI:MES1!");
+    expect(query(chartSrc(tradingViewSymbol("CME_MINI:MESZ2026"))).get("symbol")).toBe("CME_MINI:MESZ2026");
+    expect(query(chartSrc(tradingViewSymbol("NVDA"))).get("symbol")).toBe("NVDA");
   });
 
   test("maps indicators to embed studies and Volume to the built-in volume pane", () => {

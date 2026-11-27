@@ -90,6 +90,10 @@ describe("parseTicker", () => {
       ["a", "A"],
       ["abcdefghij", "ABCDEFGHIJ"],
       ["x1", "X1"],
+      ["MES=F", "MES=F"],
+      ["6e=f", "6E=F"],
+      ["10y=f", "10Y=F"],
+      ["cme_mini:mesz2026", "CME_MINI:MESZ2026"],
     ];
     for (const [input, out] of valid) expect(parseTicker(input)).toBe(out);
   });
@@ -100,6 +104,7 @@ describe("parseTicker", () => {
       "", "   ",
       "SEC", "sec", "FINRA", "NYSE", "NASDAQ", "OTC", "EDGAR", "SHO", "REG", " reg ",
       "ABCDEFGHIJK", "1AB", "AB CD", "A-B-C-D-E-F-G-H-I-J-K", "NVDA!", ".AB", "-AB", "AB/C",
+      "^TNX", "MES=", "CME_MINI:", "CME_MINI:MESZ2026:EXTRA", "MES==F",
     ];
     for (const v of invalid) expect(parseTicker(v)).toBeUndefined();
   });
@@ -108,6 +113,7 @@ describe("parseTicker", () => {
 describe("parseWatchlist / asksWatchlist", () => {
   test("valid lists normalize and deduplicate in order; absent stays undefined", () => {
     expect(parseWatchlist([" nvda", "QQQ", "nvda", "brk.b"])).toEqual(["NVDA", "QQQ", "BRK.B"]);
+    expect(parseWatchlist(["spy", "mes=f", "cme_mini:mesz2026"])).toEqual(["SPY", "MES=F", "CME_MINI:MESZ2026"]);
     expect(parseWatchlist(undefined)).toBeUndefined();
     expect(parseWatchlist(null)).toBeUndefined();
   });

@@ -224,8 +224,8 @@ export function fetchIdentity(sym: string, signal?: AbortSignal) {
 // t: bar epoch seconds. Yahoo answers an error envelope with 200 when it has no data.
 export type Candle = { t: number; open: number; high: number; low: number; close: number; vol: number };
 
-export function fetchCandles(sym: string, range: string, interval: string, signal?: AbortSignal) {
-  const q = `sym=${encodeURIComponent(sym)}&range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`;
+export function fetchCandles(sym: string, range: string, interval: string, signal?: AbortSignal, refresh = false) {
+  const q = `sym=${encodeURIComponent(sym)}&range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}${refresh ? "&refresh=1" : ""}`;
   return getJSON<Freshness & { candles?: Candle[]; error?: string }>(`/api/candles?${q}`, signal);
 }
 

@@ -1,0 +1,1065 @@
+{
+  "version": 1,
+  "source": "https://www.tradingview.com/the-leap/cme-group-november-2026/rules/",
+  "as_of": "2026-11-26",
+  "products": {
+    "10Y": {
+      "name": "Micro 10-Year Yield",
+      "sector": "Rates",
+      "yahoo": "10Y=F",
+      "tv": "CBOT_MINI:10Y1!",
+      "multiplier": 1000.0,
+      "tick": 0.001
+    },
+    "1OZ": {
+      "name": "1-Ounce Gold",
+      "sector": "Metals",
+      "yahoo": "1OZ=F",
+      "tv": "COMEX:1OZ1!",
+      "multiplier": 1.0,
+      "tick": 0.1
+    },
+    "6B": {
+      "name": "British Pound",
+      "sector": "FX",
+      "yahoo": "6B=F",
+      "tv": "CME:6B1!",
+      "multiplier": 62500.0,
+      "tick": 0.0001
+    },
+    "6J": {
+      "name": "Japanese Yen",
+      "sector": "FX",
+      "yahoo": "6J=F",
+      "tv": "CME:6J1!",
+      "multiplier": 12500000.0,
+      "tick": 5e-07
+    },
+    "M2K": {
+      "name": "Micro E-mini Russell 2000",
+      "sector": "Equity index",
+      "yahoo": "M2K=F",
+      "tv": "CME_MINI:M2K1!",
+      "multiplier": 5.0,
+      "tick": 0.1
+    },
+    "M6A": {
+      "name": "Micro AUD/USD",
+      "sector": "FX",
+      "yahoo": "M6A=F",
+      "tv": "CME_MINI:M6A1!",
+      "multiplier": 10000.0,
+      "tick": 0.0001
+    },
+    "M6E": {
+      "name": "Micro EUR/USD",
+      "sector": "FX",
+      "yahoo": "M6E=F",
+      "tv": "CME_MINI:M6E1!",
+      "multiplier": 12500.0,
+      "tick": 0.0001
+    },
+    "MBT": {
+      "name": "Micro Bitcoin",
+      "sector": "Crypto",
+      "yahoo": "MBT=F",
+      "tv": "CME:MBT1!",
+      "multiplier": 0.1,
+      "tick": 5.0
+    },
+    "MCD": {
+      "name": "Micro CAD/USD",
+      "sector": "FX",
+      "yahoo": "MCD=F",
+      "tv": "CME_MINI:MCD1!",
+      "multiplier": 10000.0,
+      "tick": 0.0001
+    },
+    "MCL": {
+      "name": "Micro WTI Crude Oil",
+      "sector": "Energy",
+      "yahoo": "MCL=F",
+      "tv": "NYMEX:MCL1!",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "MES": {
+      "name": "Micro E-mini S&P 500",
+      "sector": "Equity index",
+      "yahoo": "MES=F",
+      "tv": "CME_MINI:MES1!",
+      "multiplier": 5.0,
+      "tick": 0.25
+    },
+    "MET": {
+      "name": "Micro Ether",
+      "sector": "Crypto",
+      "yahoo": "MET=F",
+      "tv": "CME:MET1!",
+      "multiplier": 0.1,
+      "tick": 0.05
+    },
+    "MGC": {
+      "name": "Micro Gold",
+      "sector": "Metals",
+      "yahoo": "MGC=F",
+      "tv": "COMEX_MINI:MGC1!",
+      "multiplier": 10.0,
+      "tick": 0.1
+    },
+    "MHG": {
+      "name": "Micro Copper",
+      "sector": "Metals",
+      "yahoo": "MHG=F",
+      "tv": "COMEX_MINI:MHG1!",
+      "multiplier": 2500.0,
+      "tick": 0.0005
+    },
+    "MNG": {
+      "name": "Micro Henry Hub Natural Gas",
+      "sector": "Energy",
+      "yahoo": "MNG=F",
+      "tv": "NYMEX:MNG1!",
+      "multiplier": 2500.0,
+      "tick": 0.001
+    },
+    "MNQ": {
+      "name": "Micro E-mini Nasdaq-100",
+      "sector": "Equity index",
+      "yahoo": "MNQ=F",
+      "tv": "CME_MINI:MNQ1!",
+      "multiplier": 2.0,
+      "tick": 0.25
+    },
+    "MSL": {
+      "name": "Micro Solana",
+      "sector": "Crypto",
+      "yahoo": "MSL=F",
+      "tv": "CME:MSL1!",
+      "multiplier": 25.0,
+      "tick": 0.05
+    },
+    "MXP": {
+      "name": "Micro XRP",
+      "sector": "Crypto",
+      "yahoo": "MXP=F",
+      "tv": "CME:MXP1!",
+      "multiplier": 5000.0,
+      "tick": 0.0001
+    },
+    "MYM": {
+      "name": "Micro E-mini Dow",
+      "sector": "Equity index",
+      "yahoo": "MYM=F",
+      "tv": "CBOT_MINI:MYM1!",
+      "multiplier": 0.5,
+      "tick": 1.0
+    },
+    "MZC": {
+      "name": "Micro Corn",
+      "sector": "Agriculture",
+      "yahoo": "MZC=F",
+      "tv": "CBOT_MINI:MZC1!",
+      "multiplier": 500.0,
+      "tick": 0.125
+    },
+    "MZS": {
+      "name": "Micro Soybean",
+      "sector": "Agriculture",
+      "yahoo": "MZS=F",
+      "tv": "CBOT_MINI:MZS1!",
+      "multiplier": 500.0,
+      "tick": 0.125
+    },
+    "N2K": {
+      "name": "E-nano Russell 2000",
+      "sector": "Equity index",
+      "yahoo": "RTY=F",
+      "tv": "CME_MINI:N2K1!",
+      "multiplier": 0.5,
+      "tick": 0.2
+    },
+    "NDOW": {
+      "name": "E-nano Dow",
+      "sector": "Equity index",
+      "yahoo": "YM=F",
+      "tv": "CBOT_MINI:NDOW1!",
+      "multiplier": 0.05,
+      "tick": 2.0
+    },
+    "NES": {
+      "name": "E-nano S&P 500",
+      "sector": "Equity index",
+      "yahoo": "ES=F",
+      "tv": "CME_MINI:NES1!",
+      "multiplier": 0.5,
+      "tick": 0.5
+    },
+    "NNQ": {
+      "name": "E-nano Nasdaq-100",
+      "sector": "Equity index",
+      "yahoo": "NQ=F",
+      "tv": "CME_MINI:NNQ1!",
+      "multiplier": 0.2,
+      "tick": 0.5
+    },
+    "QG": {
+      "name": "E-mini Natural Gas",
+      "sector": "Energy",
+      "yahoo": "QG=F",
+      "tv": "NYMEX_MINI:QG1!",
+      "multiplier": 2500.0,
+      "tick": 0.005
+    },
+    "QM": {
+      "name": "E-mini Crude Oil",
+      "sector": "Energy",
+      "yahoo": "QM=F",
+      "tv": "NYMEX_MINI:QM1!",
+      "multiplier": 500.0,
+      "tick": 0.025
+    },
+    "SIC": {
+      "name": "100-Ounce Silver",
+      "sector": "Metals",
+      "yahoo": "SIC=F",
+      "tv": "COMEX:SIC1!",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "SIL": {
+      "name": "Micro Silver",
+      "sector": "Metals",
+      "yahoo": "SIL=F",
+      "tv": "COMEX_MINI:SIL1!",
+      "multiplier": 1000.0,
+      "tick": 0.005
+    },
+    "XAAPL": {
+      "name": "AAPL Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XAAPL=F",
+      "tv": "CME:XAAPLZ2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XAMD0": {
+      "name": "AMD Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XAMD0=F",
+      "tv": "CME:XAMD0Z2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XAMZN": {
+      "name": "AMZN Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XAMZN=F",
+      "tv": "CME:XAMZNZ2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XAVGO": {
+      "name": "AVGO Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XAVGO=F",
+      "tv": "CME:XAVGOZ2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XBA00": {
+      "name": "BA Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XBA00=F",
+      "tv": "CME:XBA00Z2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XBAC0": {
+      "name": "BAC Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XBAC0=F",
+      "tv": "CME:XBAC0Z2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XCSCO": {
+      "name": "CSCO Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XCSCO=F",
+      "tv": "CME:XCSCOZ2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XGOOG": {
+      "name": "GOOG Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XGOOG=F",
+      "tv": "CME:XGOOGZ2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XINTC": {
+      "name": "INTC Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XINTC=F",
+      "tv": "CME:XINTCZ2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XJPM0": {
+      "name": "JPM Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XJPM0=F",
+      "tv": "CME:XJPM0Z2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XMETA": {
+      "name": "META Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XMETA=F",
+      "tv": "CME:XMETAZ2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XMSFT": {
+      "name": "MSFT Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XMSFT=F",
+      "tv": "CME_MINI:XMSFTZ2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XMU00": {
+      "name": "MU Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XMU00=F",
+      "tv": "CME:XMU00Z2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XNEM0": {
+      "name": "NEM Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XNEM0=F",
+      "tv": "CME:XNEM0Z2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XNFLX": {
+      "name": "NFLX Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XNFLX=F",
+      "tv": "CME:XNFLXZ2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XNVDA": {
+      "name": "NVDA Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XNVDA=F",
+      "tv": "CME:XNVDAZ2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XPFE0": {
+      "name": "PFE Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XPFE0=F",
+      "tv": "CME:XPFE0Z2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XPLTR": {
+      "name": "PLTR Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XPLTR=F",
+      "tv": "CME:XPLTRZ2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XSPCX": {
+      "name": "SPCX Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XSPCX=F",
+      "tv": "CME:XSPCXZ2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XTSLA": {
+      "name": "TSLA Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XTSLA=F",
+      "tv": "CME:XTSLAZ2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XWMT0": {
+      "name": "WMT Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XWMT0=F",
+      "tv": "CME:XWMT0Z2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    },
+    "XXOM0": {
+      "name": "XOM Single Stock Future",
+      "sector": "Single stock",
+      "yahoo": "XXOM0=F",
+      "tv": "CME:XXOM0Z2026",
+      "multiplier": 100.0,
+      "tick": 0.01
+    }
+  },
+  "contracts": [
+    {
+      "symbol": "CME_MINI:MESZ2026",
+      "product": "MES",
+      "month": "Dec 2026",
+      "max": 1.0
+    },
+    {
+      "symbol": "CME_MINI:MNQZ2026",
+      "product": "MNQ",
+      "month": "Dec 2026",
+      "max": 1.0
+    },
+    {
+      "symbol": "COMEX_MINI:MGCZ2026",
+      "product": "MGC",
+      "month": "Dec 2026",
+      "max": 1.0
+    },
+    {
+      "symbol": "NYMEX:MCLF2027",
+      "product": "MCL",
+      "month": "Jan 2027",
+      "max": 2.0
+    },
+    {
+      "symbol": "CME:MBTX2026",
+      "product": "MBT",
+      "month": "Nov 2026",
+      "max": 2.0
+    },
+    {
+      "symbol": "CME:METX2026",
+      "product": "MET",
+      "month": "Nov 2026",
+      "max": 70.0
+    },
+    {
+      "symbol": "CME:XNVDAZ2026",
+      "product": "XNVDA",
+      "month": "Dec 2026",
+      "max": 8.0
+    },
+    {
+      "symbol": "CME:XTSLAZ2026",
+      "product": "XTSLA",
+      "month": "Dec 2026",
+      "max": 5.0
+    },
+    {
+      "symbol": "CME:XAAPLZ2026",
+      "product": "XAAPL",
+      "month": "Dec 2026",
+      "max": 5.0
+    },
+    {
+      "symbol": "CBOT_MINI:MYMZ2026",
+      "product": "MYM",
+      "month": "Dec 2026",
+      "max": 1.0
+    },
+    {
+      "symbol": "CME_MINI:M2KZ2026",
+      "product": "M2K",
+      "month": "Dec 2026",
+      "max": 1.0
+    },
+    {
+      "symbol": "COMEX_MINI:SILZ2026",
+      "product": "SIL",
+      "month": "Dec 2026",
+      "max": 1.0
+    },
+    {
+      "symbol": "NYMEX:MNGZ2026",
+      "product": "MNG",
+      "month": "Dec 2026",
+      "max": 6.0
+    },
+    {
+      "symbol": "CME_MINI:M6EZ2026",
+      "product": "M6E",
+      "month": "Dec 2026",
+      "max": 1.0
+    },
+    {
+      "symbol": "CME_MINI:XMSFTZ2026",
+      "product": "XMSFT",
+      "month": "Dec 2026",
+      "max": 3.0
+    },
+    {
+      "symbol": "CME:XAMZNZ2026",
+      "product": "XAMZN",
+      "month": "Dec 2026",
+      "max": 7.0
+    },
+    {
+      "symbol": "CME:XGOOGZ2026",
+      "product": "XGOOG",
+      "month": "Dec 2026",
+      "max": 5.0
+    },
+    {
+      "symbol": "CME:XMETAZ2026",
+      "product": "XMETA",
+      "month": "Dec 2026",
+      "max": 3.0
+    },
+    {
+      "symbol": "CME:XPLTRZ2026",
+      "product": "XPLTR",
+      "month": "Dec 2026",
+      "max": 9.0
+    },
+    {
+      "symbol": "CME:XAMD0Z2026",
+      "product": "XAMD0",
+      "month": "Dec 2026",
+      "max": 3.0
+    },
+    {
+      "symbol": "CME:XSPCXZ2026",
+      "product": "XSPCX",
+      "month": "Dec 2026",
+      "max": 12.0
+    },
+    {
+      "symbol": "CME:MSLX2026",
+      "product": "MSL",
+      "month": "Nov 2026",
+      "max": 7.0
+    },
+    {
+      "symbol": "CME:MXPX2026",
+      "product": "MXP",
+      "month": "Nov 2026",
+      "max": 5.0
+    },
+    {
+      "symbol": "CME:6JZ2026",
+      "product": "6J",
+      "month": "Dec 2026",
+      "max": 1.0
+    },
+    {
+      "symbol": "CME:6BZ2026",
+      "product": "6B",
+      "month": "Dec 2026",
+      "max": 1.0
+    },
+    {
+      "symbol": "COMEX_MINI:MHGZ2026",
+      "product": "MHG",
+      "month": "Dec 2026",
+      "max": 1.0
+    },
+    {
+      "symbol": "CME:XAVGOZ2026",
+      "product": "XAVGO",
+      "month": "Dec 2026",
+      "max": 5.0
+    },
+    {
+      "symbol": "CME:XJPM0Z2026",
+      "product": "XJPM0",
+      "month": "Dec 2026",
+      "max": 5.0
+    },
+    {
+      "symbol": "CME:XNFLXZ2026",
+      "product": "XNFLX",
+      "month": "Dec 2026",
+      "max": 25.0
+    },
+    {
+      "symbol": "CBOT_MINI:10YX2026",
+      "product": "10Y",
+      "month": "Nov 2026",
+      "max": 3.0
+    },
+    {
+      "symbol": "CME:XMU00Z2026",
+      "product": "XMU00",
+      "month": "Dec 2026",
+      "max": 2.0
+    },
+    {
+      "symbol": "CME_MINI:NESZ2026",
+      "product": "NES",
+      "month": "Dec 2026",
+      "max": 5.0
+    },
+    {
+      "symbol": "CME_MINI:NNQZ2026",
+      "product": "NNQ",
+      "month": "Dec 2026",
+      "max": 3.0
+    },
+    {
+      "symbol": "CBOT_MINI:NDOWZ2026",
+      "product": "NDOW",
+      "month": "Dec 2026",
+      "max": 7.0
+    },
+    {
+      "symbol": "CME_MINI:N2KZ2026",
+      "product": "N2K",
+      "month": "Dec 2026",
+      "max": 13.0
+    },
+    {
+      "symbol": "COMEX:1OZZ2026",
+      "product": "1OZ",
+      "month": "Dec 2026",
+      "max": 4.0
+    },
+    {
+      "symbol": "COMEX:SICZ2026",
+      "product": "SIC",
+      "month": "Dec 2026",
+      "max": 3.0
+    },
+    {
+      "symbol": "NYMEX_MINI:QGZ2026",
+      "product": "QG",
+      "month": "Dec 2026",
+      "max": 2.0
+    },
+    {
+      "symbol": "NYMEX_MINI:QMF2027",
+      "product": "QM",
+      "month": "Jan 2027",
+      "max": 1.0
+    },
+    {
+      "symbol": "CME_MINI:M6AZ2026",
+      "product": "M6A",
+      "month": "Dec 2026",
+      "max": 3.0
+    },
+    {
+      "symbol": "CME_MINI:MCDZ2026",
+      "product": "MCD",
+      "month": "Dec 2026",
+      "max": 2.0
+    },
+    {
+      "symbol": "CBOT_MINI:MZCH2027",
+      "product": "MZC",
+      "month": "Mar 2027",
+      "max": 7.0
+    },
+    {
+      "symbol": "CBOT_MINI:MZSF2027",
+      "product": "MZS",
+      "month": "Jan 2027",
+      "max": 3.0
+    },
+    {
+      "symbol": "CME:XINTCZ2026",
+      "product": "XINTC",
+      "month": "Dec 2026",
+      "max": 19.0
+    },
+    {
+      "symbol": "CME:XWMT0Z2026",
+      "product": "XWMT0",
+      "month": "Dec 2026",
+      "max": 14.0
+    },
+    {
+      "symbol": "CME:XXOM0Z2026",
+      "product": "XXOM0",
+      "month": "Dec 2026",
+      "max": 10.0
+    },
+    {
+      "symbol": "CME:XPFE0Z2026",
+      "product": "XPFE0",
+      "month": "Dec 2026",
+      "max": 60.0
+    },
+    {
+      "symbol": "CME:XBAC0Z2026",
+      "product": "XBAC0",
+      "month": "Dec 2026",
+      "max": 35.0
+    },
+    {
+      "symbol": "CME:XCSCOZ2026",
+      "product": "XCSCO",
+      "month": "Dec 2026",
+      "max": 17.0
+    },
+    {
+      "symbol": "CME:XNEM0Z2026",
+      "product": "XNEM0",
+      "month": "Dec 2026",
+      "max": 15.0
+    },
+    {
+      "symbol": "CME:XBA00Z2026",
+      "product": "XBA00",
+      "month": "Dec 2026",
+      "max": 10.0
+    },
+    {
+      "symbol": "CME_MINI:MESH2027",
+      "product": "MES",
+      "month": "Mar 2027",
+      "max": 1.0
+    },
+    {
+      "symbol": "CME_MINI:NESH2027",
+      "product": "NES",
+      "month": "Mar 2027",
+      "max": 5.0
+    },
+    {
+      "symbol": "CME_MINI:MNQH2027",
+      "product": "MNQ",
+      "month": "Mar 2027",
+      "max": 1.0
+    },
+    {
+      "symbol": "CME_MINI:NNQH2027",
+      "product": "NNQ",
+      "month": "Mar 2027",
+      "max": 3.0
+    },
+    {
+      "symbol": "CBOT_MINI:MYMH2027",
+      "product": "MYM",
+      "month": "Mar 2027",
+      "max": 1.0
+    },
+    {
+      "symbol": "CBOT_MINI:NDOWH2027",
+      "product": "NDOW",
+      "month": "Mar 2027",
+      "max": 7.0
+    },
+    {
+      "symbol": "CME_MINI:M2KH2027",
+      "product": "M2K",
+      "month": "Mar 2027",
+      "max": 1.0
+    },
+    {
+      "symbol": "CME_MINI:N2KH2027",
+      "product": "N2K",
+      "month": "Mar 2027",
+      "max": 13.0
+    },
+    {
+      "symbol": "COMEX_MINI:MGCG2027",
+      "product": "MGC",
+      "month": "Feb 2027",
+      "max": 1.0
+    },
+    {
+      "symbol": "COMEX:1OZG2027",
+      "product": "1OZ",
+      "month": "Feb 2027",
+      "max": 4.0
+    },
+    {
+      "symbol": "COMEX_MINI:SILH2027",
+      "product": "SIL",
+      "month": "Mar 2027",
+      "max": 1.0
+    },
+    {
+      "symbol": "COMEX:SICH2027",
+      "product": "SIC",
+      "month": "Mar 2027",
+      "max": 3.0
+    },
+    {
+      "symbol": "COMEX_MINI:MHGF2027",
+      "product": "MHG",
+      "month": "Jan 2027",
+      "max": 1.0
+    },
+    {
+      "symbol": "COMEX_MINI:MHGH2027",
+      "product": "MHG",
+      "month": "Mar 2027",
+      "max": 1.0
+    },
+    {
+      "symbol": "NYMEX:MCLG2027",
+      "product": "MCL",
+      "month": "Feb 2027",
+      "max": 2.0
+    },
+    {
+      "symbol": "NYMEX:MNGF2027",
+      "product": "MNG",
+      "month": "Jan 2027",
+      "max": 6.0
+    },
+    {
+      "symbol": "NYMEX:MNGG2027",
+      "product": "MNG",
+      "month": "Feb 2027",
+      "max": 6.0
+    },
+    {
+      "symbol": "NYMEX_MINI:QGF2027",
+      "product": "QG",
+      "month": "Jan 2027",
+      "max": 2.0
+    },
+    {
+      "symbol": "NYMEX_MINI:QGG2027",
+      "product": "QG",
+      "month": "Feb 2027",
+      "max": 2.0
+    },
+    {
+      "symbol": "NYMEX_MINI:QMG2027",
+      "product": "QM",
+      "month": "Feb 2027",
+      "max": 1.0
+    },
+    {
+      "symbol": "CME:METZ2026",
+      "product": "MET",
+      "month": "Dec 2026",
+      "max": 70.0
+    },
+    {
+      "symbol": "CME:METF2027",
+      "product": "MET",
+      "month": "Jan 2027",
+      "max": 70.0
+    },
+    {
+      "symbol": "CME:MBTZ2026",
+      "product": "MBT",
+      "month": "Dec 2026",
+      "max": 2.0
+    },
+    {
+      "symbol": "CME:MBTF2027",
+      "product": "MBT",
+      "month": "Jan 2027",
+      "max": 2.0
+    },
+    {
+      "symbol": "CME:MSLZ2026",
+      "product": "MSL",
+      "month": "Dec 2026",
+      "max": 7.0
+    },
+    {
+      "symbol": "CME:MSLF2027",
+      "product": "MSL",
+      "month": "Jan 2027",
+      "max": 7.0
+    },
+    {
+      "symbol": "CME:MXPZ2026",
+      "product": "MXP",
+      "month": "Dec 2026",
+      "max": 5.0
+    },
+    {
+      "symbol": "CME:MXPF2027",
+      "product": "MXP",
+      "month": "Jan 2027",
+      "max": 5.0
+    },
+    {
+      "symbol": "CME_MINI:M6EH2027",
+      "product": "M6E",
+      "month": "Mar 2027",
+      "max": 1.0
+    },
+    {
+      "symbol": "CME:6BH2027",
+      "product": "6B",
+      "month": "Mar 2027",
+      "max": 1.0
+    },
+    {
+      "symbol": "CME_MINI:M6AH2027",
+      "product": "M6A",
+      "month": "Mar 2027",
+      "max": 3.0
+    },
+    {
+      "symbol": "CME_MINI:MCDH2027",
+      "product": "MCD",
+      "month": "Mar 2027",
+      "max": 2.0
+    },
+    {
+      "symbol": "CME:6JH2027",
+      "product": "6J",
+      "month": "Mar 2027",
+      "max": 1.0
+    },
+    {
+      "symbol": "CBOT_MINI:10YZ2026",
+      "product": "10Y",
+      "month": "Dec 2026",
+      "max": 3.0
+    },
+    {
+      "symbol": "CBOT_MINI:MZSH2027",
+      "product": "MZS",
+      "month": "Mar 2027",
+      "max": 3.0
+    },
+    {
+      "symbol": "CME:XAAPLH2027",
+      "product": "XAAPL",
+      "month": "Mar 2027",
+      "max": 5.0
+    },
+    {
+      "symbol": "CME:XAMD0H2027",
+      "product": "XAMD0",
+      "month": "Mar 2027",
+      "max": 3.0
+    },
+    {
+      "symbol": "CME:XAMZNH2027",
+      "product": "XAMZN",
+      "month": "Mar 2027",
+      "max": 7.0
+    },
+    {
+      "symbol": "CME:XGOOGH2027",
+      "product": "XGOOG",
+      "month": "Mar 2027",
+      "max": 5.0
+    },
+    {
+      "symbol": "CME:XINTCH2027",
+      "product": "XINTC",
+      "month": "Mar 2027",
+      "max": 19.0
+    },
+    {
+      "symbol": "CME:XPLTRH2027",
+      "product": "XPLTR",
+      "month": "Mar 2027",
+      "max": 9.0
+    },
+    {
+      "symbol": "CME:XMU00H2027",
+      "product": "XMU00",
+      "month": "Mar 2027",
+      "max": 2.0
+    },
+    {
+      "symbol": "CME:XNVDAH2027",
+      "product": "XNVDA",
+      "month": "Mar 2027",
+      "max": 8.0
+    },
+    {
+      "symbol": "CME_MINI:XMSFTH2027",
+      "product": "XMSFT",
+      "month": "Mar 2027",
+      "max": 3.0
+    },
+    {
+      "symbol": "CME:XTSLAH2027",
+      "product": "XTSLA",
+      "month": "Mar 2027",
+      "max": 5.0
+    },
+    {
+      "symbol": "CME:XNFLXH2027",
+      "product": "XNFLX",
+      "month": "Mar 2027",
+      "max": 25.0
+    },
+    {
+      "symbol": "CME:XSPCXH2027",
+      "product": "XSPCX",
+      "month": "Mar 2027",
+      "max": 12.0
+    },
+    {
+      "symbol": "CME:XJPM0H2027",
+      "product": "XJPM0",
+      "month": "Mar 2027",
+      "max": 5.0
+    },
+    {
+      "symbol": "CME:XAVGOH2027",
+      "product": "XAVGO",
+      "month": "Mar 2027",
+      "max": 5.0
+    },
+    {
+      "symbol": "CME:XWMT0H2027",
+      "product": "XWMT0",
+      "month": "Mar 2027",
+      "max": 14.0
+    },
+    {
+      "symbol": "CME:XXOM0H2027",
+      "product": "XXOM0",
+      "month": "Mar 2027",
+      "max": 10.0
+    },
+    {
+      "symbol": "CME:XPFE0H2027",
+      "product": "XPFE0",
+      "month": "Mar 2027",
+      "max": 60.0
+    },
+    {
+      "symbol": "CME:XBAC0H2027",
+      "product": "XBAC0",
+      "month": "Mar 2027",
+      "max": 35.0
+    },
+    {
+      "symbol": "CME:XCSCOH2027",
+      "product": "XCSCO",
+      "month": "Mar 2027",
+      "max": 17.0
+    },
+    {
+      "symbol": "CME:XNEM0H2027",
+      "product": "XNEM0",
+      "month": "Mar 2027",
+      "max": 15.0
+    },
+    {
+      "symbol": "CME:XBA00H2027",
+      "product": "XBA00",
+      "month": "Mar 2027",
+      "max": 10.0
+    },
+    {
+      "symbol": "CME:XMETAH2027",
+      "product": "XMETA",
+      "month": "Mar 2027",
+      "max": 3.0
+    }
+  ]
+}

@@ -77,6 +77,15 @@ describe("TvLinkWidget", () => {
     expect(root().innerHTML).not.toContain("utm_source");
   });
 
+  test("shows the futures notice instead of a blocked CME embed", async () => {
+    await render(<TvLinkWidget params={{ url: "https://www.tradingview.com/chart/?symbol=CME_MINI:ES1!&interval=5", label: "ES" }} />);
+    expect(root().querySelector("iframe")).toBeNull();
+    expect(text()).toContain("CME futures");
+    const open = find<HTMLAnchorElement>("a");
+    expect(open.getAttribute("href")).toContain("symbol=CME_MINI%3AES1%21");
+    expect(open.getAttribute("href")).toContain("interval=5");
+  });
+
   test("offers an open button and snapshot guidance for layouts, and an alert for bad links", async () => {
     await render(<TvLinkWidget params={{ url: "https://www.tradingview.com/chart/AbCd1234/", label: "Layout" }} />);
     expect(root().querySelector("iframe")).toBeNull();

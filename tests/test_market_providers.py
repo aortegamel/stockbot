@@ -1608,6 +1608,38 @@ def test_workspace_home_panels_round_trip(agg: dict[str, object], panel_type: st
     assert client.get("/api/workspaces").json() == {"workspaces": [response.json()]}
 
 
+def test_workspace_futures_widget_round_trip(agg: dict[str, object]) -> None:
+    widget = {
+        "id": "futures-1",
+        "type": "futures",
+        "ticker": "MES=F",
+        "params": {"contract": "CME_MINI:MESZ2026", "interval": "5m"},
+        "geometry": _GEOMETRY,
+    }
+    client = TestClient(app)
+    response = client.put(f"/api/workspaces/{_WORKSPACE_ID}", json={"name": "Futures", "widgets": [widget]})
+    assert response.status_code == 200
+    assert response.json()["widgets"] == [widget]
+    assert client.get("/api/workspaces").json() == {"workspaces": [response.json()]}
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"contract": "NOPE"},
+        {"contract": 5},
+        {"contract": "CME_MINI:MESZ2026", "range": "1d"},
+        {"contract": "CME_MINI:MESZ2026", "interval": "2h"},
+    ],
+)
+def test_workspace_put_rejects_invalid_futures_params(agg: dict[str, object], params: dict[str, object]) -> None:
+    widget = {"id": "futures-1", "type": "futures", "ticker": "NVDA", "params": params, "geometry": _GEOMETRY}
+    res = TestClient(app).put(f"/api/workspaces/{_WORKSPACE_ID}", json={"name": "Futures", "widgets": [widget]})
+    assert res.status_code == 400
+    assert res.json()["detail"].startswith("invalid workspace:")
+    assert not (_root(agg) / "named-workspaces").exists()
+
+
 _TV = "https://www.tradingview.com/x/8ot166mV/"
 
 
@@ -1801,7 +1833,9 @@ def test_workspace_geometry_round_trip(x: int, y: int, width: int, height: int) 
     assert Workspace.model_validate(payload).model_dump(exclude_unset=True) == payload
 
 
-@pytest.mark.parametrize("type", ["watchlist", "portfolio", "agent", "theses", "alerts", "sessions", "journal"])
+@pytest.mark.parametrize(
+    "type", ["futures", "watchlist", "portfolio", "agent", "theses", "alerts", "sessions", "journal"]
+)
 def test_workspace_only_types_round_trip(agg: dict[str, object], type: str) -> None:
     from app.tools import WIDGET_TYPES
 
@@ -2478,6 +2512,83 @@ def test_cold_read_falls_back_to_yahoo_when_robinhood_has_no_quote(monkeypatch: 
     result = mp.get_quote("^tnx", now=now)
     assert (result["price"], result["source"], result["stale"]) == (4.25, "yahoo", False)
     assert calls == ["robinhood", "yahoo"]
+
+
+def test_contract_candles_read_the_yahoo_proxy(fake_cache: FakeCache, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+
+    def fetch(url: str, **kwargs: object) -> bytes:
+        calls.append(url)
+        return json.dumps(_payload([10.0])).encode()
+
+    monkeypatch.setattr(mp, "_http_bytes", fetch)
+    out = mp.get_candles("CME_MINI:MESZ2026", "5d", "5m")
+    assert calls == [f"{mp.YAHOO_QUERY_BASE}/v8/finance/chart/MES=F?range=5d&interval=5m"]
+    assert out["sym"] == "CME_MINI:MESZ2026"
+    rows = out["candles"]
+    assert isinstance(rows, list)
+    assert rows == [{"t": 1700000000, "open": 10.0, "high": 10.0, "low": 10.0, "close": 10.0, "vol": 10}]
+    assert market.read_bars("MES=F", "5m", None) == rows
+
+
+def test_contract_quote_reads_the_proxy_and_skips_robinhood(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app import analyst_client, tools
+
+    calls: list[tuple[str, str]] = []
+
+    def broker(tickers: list[str]) -> dict[str, float]:
+        calls.append(("broker", ",".join(tickers)))
+        return {}
+
+    def yahoo(ticker: str) -> dict[str, object]:
+        calls.append(("yahoo", ticker))
+        return {"price": 7234.5, "retrieved_at": None}
+
+    def connected(now: float) -> bool:
+        return True
+
+    monkeypatch.setattr(mp, "_broker_connected", connected)
+    monkeypatch.setattr(tools, "get_equity_quote_prices", broker)
+    monkeypatch.setattr(analyst_client, "get_quote_price", yahoo)
+    out = mp.get_quote("CME_MINI:MESZ2026", now=1700000000)
+    assert (out["sym"], out["price"], out["source"]) == ("CME_MINI:MESZ2026", 7234.5, "yahoo")
+    assert calls == [("yahoo", "MES=F")]
+    assert market.latest_quote("MES=F") == (7234.5, 1700000000)
+
+
+def test_broker_quotes_skip_futures(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app import tools
+
+    seen: list[list[str]] = []
+
+    def prices(symbols: list[str]) -> dict[str, float]:
+        seen.append(symbols)
+        return {"NVDA": 10.0}
+
+    monkeypatch.setattr(tools, "get_equity_quote_prices", prices)
+    mp.refresh_broker_quotes(["NVDA", "MES=F", "CME_MINI:MESZ2026", "AAPL"], now=1700000000)
+    assert seen == [["NVDA", "AAPL"]]
+    assert market.latest_quote("NVDA", "robinhood") == (10.0, 1700000000)
+    assert market.latest_quote("MES=F", "robinhood") is None
+
+
+def test_candles_route_refreshes_when_asked(monkeypatch: pytest.MonkeyPatch) -> None:
+    from api import main
+
+    calls: list[tuple[str, str, str]] = []
+
+    def refresh(sym: str, interval: str, range_: str, *, now: float) -> None:
+        calls.append((sym, interval, range_))
+
+    def get(sym: str, **_kwargs: object) -> dict[str, object]:
+        return {"sym": sym, "candles": []}
+
+    monkeypatch.setattr(main.providers, "refresh_candles", refresh)
+    monkeypatch.setattr(main.providers, "get_candles", get)
+    res = TestClient(main.app).get("/api/candles?sym=CME_MINI:MESZ2026&range=1mo&interval=1d&refresh=true")
+    assert res.status_code == 200
+    assert res.json() == {"sym": "CME_MINI:MESZ2026", "candles": []}
+    assert calls == [("CME_MINI:MESZ2026", "1d", "1mo")]
 
 
 def test_cold_read_tries_each_source_once_per_interval(monkeypatch: pytest.MonkeyPatch) -> None:

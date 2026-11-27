@@ -175,7 +175,10 @@ class Collector:
         """Per-symbol jobs whose sources need credentials: FINRA and a connected broker."""
         from api import market_providers as providers
         from app import finra_client
+        from app.futures import is_futures_ticker
 
+        if is_futures_ticker(symbol):
+            return []
         jobs: list[tuple[str, int, str, Callable[[], object]]] = []
         if get_finra_client_id() and get_finra_client_secret():
             for kind, action in (
@@ -190,6 +193,7 @@ class Collector:
     def cycle(self) -> None:
         from api import market_providers as providers
         from app import analyst_client
+        from app.futures import futures_yahoo, is_futures_ticker
         from app.services import news_summary
 
         now = self.clock()
@@ -199,26 +203,32 @@ class Collector:
             self._running = force
         try:
             for symbol in market.get_watchlist():
-                jobs: list[tuple[str, int, str, Callable[[], object]]] = [
-                    ("news", 900, "", lambda s=symbol: providers.refresh_news(s, now=now)),
-                    ("filings", 3600, "", lambda s=symbol: providers.refresh_filings(s, now=now)),
-                    (
-                        "estimates",
-                        DAY,
-                        "",
-                        lambda s=symbol: self._snapshot(
-                            "estimates", s, lambda: analyst_client.get_analyst_estimates(s), now
+                future = is_futures_ticker(symbol)
+                data_symbol = futures_yahoo(symbol) or symbol
+                jobs: list[tuple[str, int, str, Callable[[], object]]] = (
+                    []
+                    if future
+                    else [
+                        ("news", 900, "", lambda s=symbol: providers.refresh_news(s, now=now)),
+                        ("filings", 3600, "", lambda s=symbol: providers.refresh_filings(s, now=now)),
+                        (
+                            "estimates",
+                            DAY,
+                            "",
+                            lambda s=symbol: self._snapshot(
+                                "estimates", s, lambda: analyst_client.get_analyst_estimates(s), now
+                            ),
                         ),
-                    ),
-                    (
-                        "companyfacts",
-                        DAY,
-                        "",
-                        lambda s=symbol: self._company_facts(s),
-                    ),
-                    ("exa_news", DAY, "", lambda s=symbol: news_summary.collect_exa_news(s, now=now)),
-                ]
-                tracked = market.candle_intervals(symbol)
+                        (
+                            "companyfacts",
+                            DAY,
+                            "",
+                            lambda s=symbol: self._company_facts(s),
+                        ),
+                        ("exa_news", DAY, "", lambda s=symbol: news_summary.collect_exa_news(s, now=now)),
+                    ]
+                )
+                tracked = market.candle_intervals(data_symbol)
                 ranges = {"1d": "1mo" if "1d" in tracked else "1y", "1wk": "1y", "1mo": "1y", "3mo": "1y"}
                 for interval in dict.fromkeys(["1d", "15m", "5m", "30m", *tracked]):
                     range_ = ranges.get(interval, "5d")
@@ -227,12 +237,13 @@ class Collector:
                             "candles",
                             900,
                             interval,
-                            lambda i=interval, r=range_, s=symbol: providers.refresh_candles(s, i, r, now=now),
+                            lambda i=interval, r=range_, s=data_symbol: providers.refresh_candles(s, i, r, now=now),
                         )
                     )
-                jobs.extend(self._optional_jobs(symbol, now))
+                if not future:
+                    jobs.extend(self._optional_jobs(symbol, now))
                 for kind, interval_seconds, params, action in jobs:
-                    self._job(kind, symbol, interval_seconds, action, now=now, force=force, params=params)
+                    self._job(kind, data_symbol, interval_seconds, action, now=now, force=force, params=params)
             if google_source_enabled("bigquery"):
                 from app.google_data.trends import collect_trends
 
@@ -284,16 +295,18 @@ class Collector:
     def yahoo_tick(self) -> None:
         """Yahoo quote for each tracked symbol whose 60 s interval has passed."""
         from api import market_providers as providers
+        from app.futures import futures_yahoo
 
         now = self.clock()
         for symbol in market.quote_symbols():
             if self._stop.is_set():
                 return
+            data_symbol = futures_yahoo(symbol) or symbol
             self._job(
                 "quote",
-                symbol,
+                data_symbol,
                 providers.YAHOO_QUOTE_INTERVAL,
-                lambda s=symbol: providers.refresh_quote(s, now=now),
+                lambda s=data_symbol: providers.refresh_quote(s, now=now),
                 now=now,
                 force=False,
             )

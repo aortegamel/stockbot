@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { SOURCE_ID_RE } from "../../../needle-harness/lib/agent/types";
 
-// Match the validated ticker channel in the kernel.
-export const TICKER_RE = /^[A-Z][A-Z0-9.\-]{0,9}$/;
+// Match the validated ticker channel in the kernel: equity, ROOT=F futures
+// proxy, or EXCHANGE:CONTRACT.
+export const TICKER_RE = /^(?:[A-Z][A-Z0-9.\-]{0,9}|[A-Z0-9][A-Z0-9.\-]{0,15}=F|[A-Z][A-Z_]{0,15}:[A-Z0-9!]{1,20})$/;
 
 export type Route = { page: "workspace"; sym: string } | { page: "feed" } | { page: "harness" } | { page: "source"; id: string };
 

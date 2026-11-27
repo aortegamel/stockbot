@@ -107,6 +107,34 @@ def test_due_jobs_force_refresh_and_status(isolated_market: Path, providers: Cal
     assert not service.wake.is_set()
 
 
+def test_futures_watchlist_collects_only_candles_through_the_yahoo_proxy(
+    isolated_market: Path, providers: Calls
+) -> None:
+    market.set_watchlist(["CME_MINI:MESZ2026"])
+    collector.Collector(clock=lambda: 100_000).cycle()
+    kinds = [kind for kind, _ in providers]
+    assert [kind for kind in kinds if kind == "candles"] == ["candles"] * 4
+    for skipped in ("news", "filings", "estimates", "companyfacts", "exa_news"):
+        assert skipped not in kinds
+    assert {args for kind, args in providers if kind == "candles"} == {
+        ("MES=F", "1d", "1y"),
+        ("MES=F", "15m", "5d"),
+        ("MES=F", "5m", "5d"),
+        ("MES=F", "30m", "5d"),
+    }
+    assert market.refresh_state("candles", "MES=F", "5m") is not None
+    assert market.refresh_state("candles", "CME_MINI:MESZ2026", "5m") is None
+
+
+def test_futures_quote_tick_uses_the_yahoo_proxy_and_throttles(isolated_market: Path, providers: Calls) -> None:
+    market.set_watchlist(["CME_MINI:MESZ2026"])
+    service = collector.Collector(clock=lambda: 100_000)
+    service.yahoo_tick()
+    service.yahoo_tick()
+    assert [args for kind, args in providers if kind == "quote"] == [("MES=F",)]
+    assert market.refresh_state("quote", "MES=F") is not None
+
+
 def test_collector_refreshes_intervals_requested_by_reads(isolated_market: Path, providers: Calls) -> None:
     market.mark_ok("candles", "AAPL", "1h", now=1, covered_from=0)
     market.mark_ok("candles", "AAPL", "1wk", now=1, covered_from=0)

@@ -801,6 +801,18 @@ describe("muse native reason loop (fake provider)", () => {
     expect(r.timings?.binderMs).toBeUndefined();
   });
 
+  test("a futures ticker sends the futures context instead of the stock context", async () => {
+    const r = await reason({ prompt: "What is MES=F?", ticker: "MES=F", evidence: [], direct: true, onDelta: () => { } });
+    expect(r.prose).toBe("Stockbot read [E1].");
+    const [call] = seen;
+    if (!call) throw new Error("expected one provider call");
+    const system = systemOf(call.body);
+    expect(system).toContain("CURRENT FUTURES CONTEXT");
+    expect(system).toContain("Micro E-mini S&P 500");
+    expect(system).toContain("Do not use SEC filings");
+    expect(system).not.toContain("CURRENT STOCK CONTEXT");
+  });
+
   test("a plain chat call keeps the whole answer, including a json fence, and declares no claims", async () => {
     const text = "Here is an example:\n```json\n{\"a\": 1}\n```";
     respond = () => new Response(`data: ${JSON.stringify({ type: "response.output_text.delta", delta: text })}\n\ndata: [DONE]\n\n`, { headers: { "Content-Type": "text/event-stream" } });

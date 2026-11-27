@@ -2,16 +2,19 @@ import { memo, useCallback, useEffect, useId, useRef, useState, type KeyboardEve
 import { Rnd } from "react-rnd";
 import { WIDGET_TYPES } from "../../../needle-harness/lib/agent/types";
 import { fetchCandles, fetchFilings, fetchWidgetData, type Candle, type FilingItem, type WidgetData, type WorkspaceWidget } from "../lib/market-data";
+import { isFuturesTicker } from "../lib/futures";
 import { TICKER_RE } from "../lib/route";
 import { FinancialsPanel, NewsPanel } from "./market-panels";
 import TradingChart, { ChartControls } from "./trading-chart";
+import { FuturesControls } from "./futures";
 import { useLoad } from "./home-panels";
 import { TvLinkForm, TvLinkWidget } from "./tv-link";
 import { HOME_TYPES } from "./home-workspace";
 
-export const WORKSPACE_TYPES = [...WIDGET_TYPES, "watchlist", "portfolio", "agent", "theses", "alerts", "sessions", "journal", ...HOME_TYPES];
+export const WORKSPACE_TYPES = [...WIDGET_TYPES, "futures", "watchlist", "portfolio", "agent", "theses", "alerts", "sessions", "journal", ...HOME_TYPES];
 const LABELS: Record<string, string> = {
   "price-volume": "Price & volume",
+  futures: "Futures",
   financials: "Financials",
   news: "News",
   "monthly-returns": "Monthly returns",
@@ -182,7 +185,21 @@ const WIDGETS: Record<string, (w: WorkspaceWidget) => ReactNode> = {
   "tv-link": (w) => <TvLinkWidget params={w.params} />,
 };
 
+const FUTURES_INCOMPATIBLE: Record<string, true> = {
+  financials: true,
+  "monthly-returns": true,
+  "short-interest": true,
+  "short-volume": true,
+  insider: true,
+  filings: true,
+  multiples: true,
+  "market-detail": true,
+};
+
 function WidgetBody({ widget, renderExtra }: { widget: WorkspaceWidget; renderExtra: (widget: WorkspaceWidget) => ReactNode }) {
+  if (isFuturesTicker(widget.ticker) && FUTURES_INCOMPATIBLE[widget.type]) {
+    return <p className="feed-muted" style={{ padding: 12 }}>Not available for futures. Use the Futures panel for the chart and delayed data.</p>;
+  }
   return WIDGETS[widget.type] ? WIDGETS[widget.type](widget) : renderExtra(widget);
 }
 
@@ -270,6 +287,7 @@ const WidgetFrame = memo(function WidgetFrame({ widget, focused, hidden, viewpor
               {WORKSPACE_TYPES.filter((type) => type !== "tv-link" || tvLink).map((type) => <option key={type} value={type}>{widgetLabel(type)}</option>)}
             </select>
             {widget.type === "price-volume" && <ChartControls params={widget.params} onChange={(next) => onParams(widget.id, next)} />}
+            {widget.type === "futures" && <FuturesControls params={widget.params} onChange={(next) => onParams(widget.id, next)} />}
             {tvLink && <Tool label={`Edit ${label}`} onClick={() => setEditing((on) => !on)}>✎</Tool>}
             <Tool label={`Refresh ${label}`} onClick={() => setRev((n) => n + 1)}>↻</Tool>
             <Tool label={`${focused ? "Collapse" : "Expand"} ${label}`} onClick={() => onFocus(widget.id)}>⤢</Tool>
@@ -278,7 +296,7 @@ const WidgetFrame = memo(function WidgetFrame({ widget, focused, hidden, viewpor
         </header>
         {market && (
           <form className="ws-window-ticker" onSubmit={(e) => { e.preventDefault(); if (TICKER_RE.test(ticker) && ticker !== widget.ticker) onTicker(widget.id, ticker); }} onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); setTicker(widget.ticker); } }}>
-            <input aria-label={`Ticker for ${title}`} value={ticker} pattern={TICKER_RE.source} required maxLength={10} onChange={(e) => setTicker(e.target.value.toUpperCase())} />
+            <input aria-label={`Ticker for ${title}`} value={ticker} pattern={TICKER_RE.source} required maxLength={24} onChange={(e) => setTicker(e.target.value.toUpperCase())} />
             <button type="submit" className="pill">Set ticker</button>
           </form>
         )}

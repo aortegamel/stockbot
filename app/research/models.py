@@ -268,6 +268,17 @@ def _source_cleaned_sources(raw: Mapping[str, object], norm: str, where: str) ->
     return cleaned
 
 
+# An equity, a Yahoo continuous futures proxy (MES=F), or an exact contract
+# (CME_MINI:MESZ2026). The kernel and web route use the same three forms.
+_TICKER_EQUITY = re.compile(r"^[A-Z][A-Z0-9.\-]{0,9}$")
+_TICKER_FUTURES = re.compile(r"^[A-Z0-9][A-Z0-9.\-]{0,15}=F$")
+_TICKER_CONTRACT = re.compile(r"^[A-Z][A-Z_]{0,15}:[A-Z0-9!]{1,20}$")
+
+
+def _valid_ticker_shape(text: str) -> bool:
+    return bool(_TICKER_EQUITY.fullmatch(text) or _TICKER_FUTURES.fullmatch(text) or _TICKER_CONTRACT.fullmatch(text))
+
+
 def validate_ticker(value: object, where: str = "<session>") -> str | None:
     """Validated ticker channel: uppercase token, None when absent; rejects org words and bad shapes."""
     if value is None:
@@ -279,8 +290,10 @@ def validate_ticker(value: object, where: str = "<session>") -> str | None:
         return None
     if text in {"FINRA", "SEC", "NYSE", "NASDAQ", "OTC", "EDGAR", "SHO", "REG"}:
         raise ValueError(f"{where}: 'ticker' must not be an organization word, got {value!r}")
-    if len(text) > 10 or not re.match(r"^[A-Z][A-Z0-9.\-]{0,9}$", text):
-        raise ValueError(f"{where}: 'ticker' must match ^[A-Z][A-Z0-9.\\-]{{0,9}}$, got {value!r}")
+    if not _valid_ticker_shape(text):
+        raise ValueError(
+            f"{where}: 'ticker' must be an equity, ROOT=F futures proxy, or EXCHANGE:CONTRACT, got {value!r}"
+        )
     return text
 
 

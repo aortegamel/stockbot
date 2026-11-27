@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 
 from app import cache
 from app.config import get_data_root
+from app.futures import contract_symbols, default_contract
 from app.research.models import require_ticker
 from app.thesis.models import JSONValue
 from app.thesis.yaml import atomic_write_json
@@ -37,7 +38,7 @@ _TV_URL_PARTS = {("https", host, None, None) for host in ("tradingview.com", "ww
 
 def _chart_params(params: dict[str, object]) -> None:
     if not set(params) <= {"interval", "style", "studies"}:
-        raise ValueError("price-volume params allow only interval, style, studies")
+        raise ValueError("chart params allow only interval, style, studies")
     for key, choices in _CHART_CHOICES.items():
         if params.get(key, choices[0]) not in choices:
             raise ValueError(f"{key} must be one of {', '.join(choices)}")
@@ -45,6 +46,13 @@ def _chart_params(params: dict[str, object]) -> None:
     # Unique known studies iff every item is a distinct known name; `in` avoids hashing unhashable items.
     if not isinstance(studies, list) or len(studies) != sum(s in studies for s in _CHART_STUDIES):
         raise ValueError(f"studies must be unique values from {', '.join(_CHART_STUDIES)}")
+
+
+def _futures_params(params: dict[str, object]) -> None:
+    contract = params.get("contract", default_contract())
+    if not isinstance(contract, str) or contract not in contract_symbols():
+        raise ValueError("contract must be a catalog futures contract")
+    _chart_params({key: value for key, value in params.items() if key != "contract"})
 
 
 def _tradingview_url(url: str) -> bool:
@@ -97,6 +105,7 @@ class Widget(BaseModel):
 
         types = (
             *WIDGET_TYPES,
+            "futures",
             "watchlist",
             "portfolio",
             "agent",
@@ -127,7 +136,7 @@ class Widget(BaseModel):
         return self
 
 
-_PARAM_CHECKS = {"price-volume": _chart_params, "tv-link": _tv_link_params}
+_PARAM_CHECKS = {"price-volume": _chart_params, "futures": _futures_params, "tv-link": _tv_link_params}
 
 
 class Workspace(BaseModel):

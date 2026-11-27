@@ -21,6 +21,7 @@ from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, cast
 
 from app import cache
+from app import futures as _futures
 from app.analyst_client import REQUEST_TIMEOUT_SECONDS
 from app.analyst_client import _ensure_session as _yahoo_session
 from app.config import YAHOO_QUERY_BASE
@@ -137,6 +138,11 @@ def _neg_hit(key: str) -> dict[str, object] | None:
     return hit if isinstance(hit, dict) else None
 
 
+def _yahoo_symbol(symbol: str) -> str:
+    """Yahoo continuous proxy for a futures contract; the symbol itself otherwise."""
+    return _futures.futures_yahoo(symbol) or symbol
+
+
 def _chart_result(payload: Mapping[str, object]) -> dict[str, object]:
     """Read the first chart result. For empty results, use Yahoo's error description when available."""
     empty: dict[str, object] = {}
@@ -244,7 +250,7 @@ def _freshness(kind: str, ticker: str, ttl: float, now: float, params: str = "")
 
 def refresh_candles(ticker: str, interval: str, range_: str, *, now: float) -> None:
     """Fetch Yahoo bars and preserve the requested coverage after a successful write."""
-    ticker = ticker.strip().upper()
+    ticker = _yahoo_symbol(ticker.strip().upper())
     key = f"candles:{ticker}:{range_}:{interval}"
     try:
         neg = _neg_hit(key)
@@ -270,10 +276,15 @@ def _needs_backfill(state: Mapping[str, object], since: float) -> bool:
 
 
 def get_candles(sym: str, range_: str = "6mo", interval: str = "1d", *, now: float | None = None) -> dict[str, object]:
-    """Return stored bars. Fetch only missing coverage, never expired coverage."""
-    ticker = sym.strip().upper()
-    if not ticker:
+    """Return stored bars. Fetch only missing coverage, never expired coverage.
+
+    An exact futures contract reads its Yahoo proxy, so the panel and the
+    chart share one history even when the selected symbol is a contract.
+    """
+    requested = sym.strip().upper()
+    if not requested:
         return {"error": "empty symbol"}
+    ticker = _yahoo_symbol(requested)
     now = time.time() if now is None else now
     try:
         since = _range_start(range_, now)
@@ -285,11 +296,11 @@ def get_candles(sym: str, range_: str = "6mo", interval: str = "1d", *, now: flo
             refresh_candles(ticker, interval, range_, now=now)
         except RuntimeError as exc:
             if not market.read_bars(ticker, interval, None):
-                return {"sym": ticker, "error": str(exc)}
+                return {"sym": requested, "error": str(exc)}
     rows = market.read_bars(ticker, interval, since)
     quote = _best_quote(ticker)
     return {
-        "sym": ticker,
+        "sym": requested,
         "range": range_,
         "interval": interval,
         "price": quote[0] if quote else rows[-1]["close"] if rows else None,
@@ -659,7 +670,7 @@ def refresh_quote(ticker: str, *, now: float) -> None:
     """Collect the public Yahoo quote directly, bypassing valuation's 5-minute price cache."""
     from app import analyst_client
 
-    ticker = ticker.strip().upper()
+    ticker = _yahoo_symbol(ticker.strip().upper())
     try:
         quote = analyst_client.get_quote_price(ticker)
         price = quote.get("price")
@@ -676,7 +687,13 @@ def refresh_broker_quotes(tickers: list[str], *, now: float) -> None:
     """Collect Robinhood quotes for many tickers in one call. Only call this when the broker is connected."""
     from app.tools import get_equity_quote_prices
 
-    symbols = list(dict.fromkeys(t.strip().upper() for t in tickers if t.strip()))
+    symbols = [
+        symbol
+        for symbol in dict.fromkeys(t.strip().upper() for t in tickers if t.strip())
+        if not _futures.is_futures_ticker(symbol)
+    ]
+    if not symbols:
+        return
     try:
         prices = get_equity_quote_prices(symbols)
     except Exception as exc:
@@ -753,12 +770,13 @@ def _cold_fetch_quote(ticker: str, *, connected: bool, now: float) -> None:
     Each source is tried at most once per its interval, so 5-second UI polls of an unquotable
     symbol (indexes, futures) never hammer a provider.
     """
+    future = _futures.is_futures_ticker(ticker)
     for source, fetch in (
         ("robinhood", lambda: refresh_broker_quotes([ticker], now=now)),
         ("yahoo", lambda: refresh_quote(ticker, now=now)),
     ):
         kind, interval = _QUOTE_SOURCES[source]
-        if (source == "robinhood" and not connected) or _attempted_within(kind, ticker, interval, now):
+        if (source == "robinhood" and (not connected or future)) or _attempted_within(kind, ticker, interval, now):
             continue
         try:
             fetch()
@@ -775,18 +793,20 @@ def get_quote(sym: str, *, now: float | None = None) -> dict[str, object]:
     read, the collector keeps the symbol fresh. stale means the chosen source missed two of its
     polling intervals or its last poll failed.
     """
-    ticker = sym.strip().upper()
-    if not ticker:
+    requested = sym.strip().upper()
+    if not requested:
         return {"sym": "", "price": None, "retrieved_at": None}
+    ticker = _yahoo_symbol(requested)
+    future = _futures.is_futures_ticker(ticker)
     now = time.time() if now is None else now
     connected = _broker_connected(now)
     if market.latest_quote_any(ticker) is None:
         _cold_fetch_quote(ticker, connected=connected, now=now)
     best = _best_quote(ticker)
-    source = best[2] if best else ("robinhood" if connected else "yahoo")
+    source = best[2] if best else ("yahoo" if future or not connected else "robinhood")
     kind, interval = _QUOTE_SOURCES[source]
     return {
-        "sym": ticker,
+        "sym": requested,
         "price": best[0] if best else None,
         "retrieved_at": _iso(best[1]) if best else None,
         "source": source,

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { AgentEvent } from "../../../needle-harness/lib/agent/types";
 import { SessionPanel, JournalPanel } from "../components/market-panels";
+import { FuturesPanel } from "../components/futures";
 import { WatchlistChatPanel } from "../components/watchlist-chat-panel";
 import { ThesisPanel } from "../components/thesis-panel";
 import { PortfolioPanel } from "../components/portfolio-panel";
@@ -155,6 +156,7 @@ function initialDraft(workspaces: WorkspaceDoc[], selected: string): WorkspaceDr
 }
 function extraPanel(s: ShellState, widget: WorkspaceWidget) {
   switch (widget.type) {
+    case "futures": return <FuturesPanel contract={typeof widget.params?.contract === "string" ? widget.params.contract : ""} params={widget.params} />;
     case "watchlist": return s.watchlistLoading
       ? <span className="skeleton" aria-label="Loading watchlist" aria-busy="true" />
       : <WatchlistChatPanel selected={s.selected} onSelect={s.pick} symbols={s.watchlist} />;
@@ -202,7 +204,7 @@ function EditorBar({ current, status, dirty, saving, ticker, setTicker, onName, 
   return (
     <div className="strip ws-actions ws-toolbar">
       <input className="input ws-name" aria-label="Workspace name" value={current.name} readOnly={current.id === DEFAULT_WORKSPACE_ID} maxLength={60} required onChange={(e) => onName(e.target.value)} />
-      <input className="input ws-ticker" aria-label="New window ticker" value={ticker} maxLength={10} pattern={TICKER_RE.source} title="Ticker for new windows" onChange={(e) => setTicker(e.target.value.trim().toUpperCase())} />
+      <input className="input ws-ticker" aria-label="New window ticker" value={ticker} maxLength={24} pattern={TICKER_RE.source} title="Ticker for new windows" onChange={(e) => setTicker(e.target.value.trim().toUpperCase())} />
       <select aria-label="Add widget" value="" className="pill" disabled={current.widgets.length >= MAX_WIDGETS || !TICKER_RE.test(ticker)} onChange={(e) => onAddSelect(e.target.value)}>
         <option value="">Add widget</option>
         {WORKSPACE_TYPES.map((type) => <option key={type} value={type}>{widgetLabel(type)}</option>)}

@@ -367,10 +367,15 @@ async def _watchlist_fetch(symbols: list[str], budget_s: float) -> list[dict[str
     """Read-only page-load fan-out: no session, no evidence, every call overlaps on the existing pools.
 
     Calls past the budget are cancelled and reported as timeout rows, never dropped.
+    Futures have no SEC CIK or FINRA record, so they contribute no source rows.
     """
+    from app.futures import is_futures_ticker
     from app.research import tool_runner
     from app.tool_runtime import RuntimeToolSession
 
+    symbols = [symbol for symbol in symbols if not is_futures_ticker(symbol)]
+    if not symbols:
+        return []
     session = RuntimeToolSession(session_id="watchlist")
 
     async def _one(symbol: str, tool: str) -> dict[str, object]:

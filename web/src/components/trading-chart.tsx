@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { isFuturesTicker, tradingViewSymbol } from "../lib/futures";
+
 // Present-day market data via the public TradingView Advanced-chart
 // embed: a plain iframe, no scraping/automation/credentials/dependency.
 const WIDGET_BASE = "https://s.tradingview.com/widgetembed/";
@@ -10,7 +12,7 @@ export const STYLES = ["candles", "line", "area"];
 export const STUDIES = ["Volume", "MA20", "MA50", "MA200", "EMA", "RSI", "MACD", "BB", "VWAP"];
 export type ChartParams = { interval: string; style: string; studies: string[] };
 
-const EMBED_INTERVAL: Record<string, string> = { "5m": "5", "15m": "15", "1h": "60", "4h": "240", D: "D", W: "W" };
+export const EMBED_INTERVAL: Record<string, string> = { "5m": "5", "15m": "15", "1h": "60", "4h": "240", D: "D", W: "W" };
 const STUDY_LABEL: Record<string, string> = { MA20: "MA 20", MA50: "MA 50", MA200: "MA 200", BB: "Bollinger Bands" };
 const ma = (length: number) => ({ id: "MASimple@tv-basicstudies", inputs: { length } });
 // Volume is the embed's built-in pane (hide_volume), not a study.
@@ -144,7 +146,7 @@ export default function TradingChart({ sym, params }: { sym: string; params?: Re
   }, []);
 
   const symbol = sym.trim().toUpperCase();
-  const src = chartSrc(symbol, params);
+  const src = chartSrc(tradingViewSymbol(symbol), params);
 
   useEffect(() => {
     setFailed(false);
@@ -153,6 +155,18 @@ export default function TradingChart({ sym, params }: { sym: string; params?: Re
 
   if (!symbol) {
     return <PlainAlert text="chart unavailable — no symbol selected. Try: search a ticker above." />;
+  }
+
+  if (isFuturesTicker(symbol)) {
+    const s = chartSettings(params);
+    const open = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tradingViewSymbol(symbol))}&interval=${EMBED_INTERVAL[s.interval]}`;
+    return (
+      <PlainAlert
+        text={`${symbol} is a CME futures symbol. TradingView blocks CME futures charts in the embedded widget. Open it in TradingView.`}
+        action={() => window.open(open, "_blank", "noopener,noreferrer")}
+        label="Open in TradingView"
+      />
+    );
   }
 
   if (!online) {

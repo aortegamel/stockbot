@@ -24,6 +24,7 @@ Routes:
 
 import os
 import re
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
@@ -66,6 +67,11 @@ class MarketWatchlist(BaseModel):
     symbols: list[StrictStr] = Field(max_length=50)
 
 
+# Equity, index (^TNX), class share (BRK/B), Yahoo futures proxy (MES=F), or
+# exact contract (CME_MINI:MESZ2026). The research ticker channel is stricter.
+_WATCHLIST_SYMBOL_RE = re.compile(r"[A-Z0-9^][A-Z0-9.^=:/!_-]{0,23}")
+
+
 @app.get("/api/market/watchlist")
 def market_watchlist():
     return {"symbols": market.get_watchlist()}
@@ -74,7 +80,7 @@ def market_watchlist():
 @app.put("/api/market/watchlist")
 def save_market_watchlist(body: MarketWatchlist):
     symbols = [symbol.strip().upper() for symbol in body.symbols]
-    if any(not re.fullmatch(r"[A-Z0-9^][A-Z0-9.^=/-]{0,19}", symbol) for symbol in symbols):
+    if any(not _WATCHLIST_SYMBOL_RE.fullmatch(symbol) for symbol in symbols):
         raise HTTPException(400, "invalid ticker symbol")
     saved = market.set_watchlist(symbols)
     return {"symbols": saved}
@@ -107,7 +113,17 @@ def health():
 
 
 @app.get("/api/candles")
-def candles(sym: str = "NVDA", range: str = "6mo", interval: str = "1d"):
+def candles(sym: str = "NVDA", range: str = "6mo", interval: str = "1d", refresh: bool = False):
+    """Stored bars; refresh=true fetches current Yahoo coverage first.
+
+    The futures panel uses refresh=true so a contract not in the watchlist still
+    gets current delayed bars. A failed refresh keeps the stored series.
+    """
+    if refresh:
+        try:
+            providers.refresh_candles(sym, interval, range, now=time.time())
+        except RuntimeError:
+            pass
     return providers.get_candles(sym, range_=range, interval=interval)
 
 

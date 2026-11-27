@@ -18,7 +18,7 @@ const ROOT =
   (process.cwd().endsWith("needle-harness") ? process.cwd().replace(/\/needle-harness$/, "") : process.cwd());
 const WORKER = join(ROOT, "app/research/kernel_worker.py");
 const REPO_PYTHON = join(ROOT, "venv/bin/python");
-const TICKER_RE = /^[A-Z][A-Z0-9.\-]{0,9}$/;
+const TICKER_RE = /^(?:[A-Z][A-Z0-9.\-]{0,9}|[A-Z0-9][A-Z0-9.\-]{0,15}=F|[A-Z][A-Z_]{0,15}:[A-Z0-9!]{1,20})$/;
 const TICKER_ORG: Record<string, true> = { FINRA: true, SEC: true, NYSE: true, NASDAQ: true, OTC: true, EDGAR: true, SHO: true, REG: true };
 // Validated ticker channel beside the verbatim prompt; undefined when absent or invalid (dropped, never errors).
 export function parseTicker(v: unknown): string | undefined {
@@ -26,7 +26,7 @@ export function parseTicker(v: unknown): string | undefined {
   const t = v.trim().toUpperCase();
   if (!t) return undefined;
   if (TICKER_ORG[t]) return undefined;
-  if (t.length > 10 || !TICKER_RE.test(t)) return undefined;
+  if (!TICKER_RE.test(t)) return undefined;
   return t;
 }
 const WATCHLIST_MAX = 25;

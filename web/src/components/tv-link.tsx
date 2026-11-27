@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
+import { isFuturesTicker } from "../lib/futures";
 import { MAX_LABEL, MAX_URL, parseTradingViewLink, snapshotImage, type TradingViewLink } from "../lib/tradingview";
-import { chartSrc } from "./trading-chart";
+import { chartSrc, EMBED_INTERVAL } from "./trading-chart";
 
 // C0 probe (2026-10-20, headless Chromium, this sandbox + no-referrer):
 // live: s.tradingview.com/widgetembed (symbol, chart params), s.tradingview.com/embed/<idea id>, s3 snapshot PNGs.
@@ -32,8 +33,22 @@ function Snapshot({ id, label }: { id: string; label: string }) {
 }
 
 // Every URL below comes from parsed fields, never from the pasted link.
+function futuresOpen(symbol: string, interval?: string): string {
+  const query = new URLSearchParams({ symbol, interval: interval ? EMBED_INTERVAL[interval] ?? "D" : "D" });
+  return `https://www.tradingview.com/chart/?${query}`;
+}
+
 function TvLinkView({ link, label }: { link: TradingViewLink; label: string }) {
   if (link.kind === "snapshot") return <Snapshot id={link.id} label={label} />;
+  if ((link.kind === "symbol" || link.kind === "chart-params") && isFuturesTicker(link.symbol)) {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12, fontSize: "var(--fs-body)" }}>
+        <span>{link.symbol} is a CME futures symbol. TradingView blocks CME futures charts in the embedded widget.</span>
+        <span style={muted}>Open it in TradingView to use the real-time chart.</span>
+        <span><Open href={futuresOpen(link.symbol, link.kind === "chart-params" ? link.interval : undefined)} /></span>
+      </div>
+    );
+  }
   if (link.kind === "symbol") return <Frame src={chartSrc(link.symbol)} title={`${label} TradingView embed`} />;
   if (link.kind === "chart-params") return <Frame src={chartSrc(link.symbol, link.interval ? { interval: link.interval } : undefined)} title={`${label} TradingView embed`} />;
   if (link.kind === "idea") return <Frame src={`https://s.tradingview.com/embed/${link.id}/`} title={`${label} TradingView embed`} />;
