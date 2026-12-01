@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { AgentEvent } from "../../../needle-harness/lib/agent/types";
 import { SessionPanel, JournalPanel } from "../components/market-panels";
 import { FuturesPanel } from "../components/futures";
@@ -41,15 +41,18 @@ function windowOf(type: string, ticker: string, index: number): WorkspaceWidget 
   };
 }
 
-// The default tiles the browser window once, at creation. A saved layout scales on load when it
-// overflows the window (fitToWindow); until the user saves, the stored pixels stay unchanged.
-// Both use the same budget, so a freshly generated default never needs that second scale.
-// 98 px: workspace padding, viewport border, and WidgetGrid's 40 px desktop margin plus its border.
-function defaultWorkspace(ticker: string): WorkspaceDoc {
+// The visible desktop area. WidgetGrid reports its measured viewport. Before the first measure,
+// the fallback derives the same box from the window with the CSS chrome: workspace padding 8x2,
+// viewport border 1x2, header 44, footer 30, tabs 40, toolbar 44, and gaps 8x3.
+// 840 x 556 keep every window at the server's 280 x 180 minimum; a smaller viewport scrolls.
+function areaOf(width: number, height: number): { width: number; height: number } {
+  const w = width > 0 ? width : window.innerWidth - 18;
+  const h = height > 0 ? height : window.innerHeight - 190;
+  return { width: Math.max(840, w), height: Math.max(556, h) };
+}
+// The starter tiles fill the area. Proportions come from the user's saved 2502x1190 layout.
+function defaultLayout(w: number, h: number): { type: string; geometry: WorkspaceWidget["geometry"] }[] {
   const g = 8;
-  // Proportions come from the user's saved 2502x1190 layout. 1160 px keeps every window at the server's 280 px minimum width.
-  const w = Math.max(1160, window.innerWidth - 98);
-  const h = Math.max(760, window.innerHeight - 298);
   const right = Math.round(w * 0.3);
   const rightX = w - right;
   const left = Math.max(280, Math.round(w * 0.14));
@@ -59,7 +62,7 @@ function defaultWorkspace(ticker: string): WorkspaceDoc {
   const bottom = h - bottomY;
   const portfolio = Math.max(280, Math.round(w * 0.2));
   const tape = 180;
-  const news = Math.round((h - tape - g) * 0.4);
+  const news = Math.max(180, Math.round((h - tape - g) * 0.4));
   const agentY = tape + g + news + g;
   // The left column already lists the symbols, so no second watchlist sits under the chart.
   // The chat takes that whole bottom band, and the company details move to the right column.
@@ -72,10 +75,14 @@ function defaultWorkspace(ticker: string): WorkspaceDoc {
     ["news", rightX, tape + g, right, news],
     ["market-detail", rightX, agentY, right, h - agentY],
   ] as const;
+  return initial.map(([type, x, y, width, height]) => ({ type, geometry: { x, y, width, height } }));
+}
+function defaultWorkspace(ticker: string): WorkspaceDoc {
+  const area = areaOf(0, 0);
   return {
     id: DEFAULT_WORKSPACE_ID, name: "default", updated_at: null,
-    widgets: initial.map(([type, x, y, width, height]) => ({
-      id: newId(), type, ticker, geometry: { x, y, width, height },
+    widgets: defaultLayout(area.width, area.height).map(({ type, geometry }) => ({
+      id: newId(), type, ticker, geometry,
     })),
   };
 }
@@ -116,14 +123,11 @@ function applyReceipts(widgets: WorkspaceWidget[], events: AgentEvent[]): { widg
   }
   return { widgets: next, outcomes, changed: next.length !== widgets.length };
 }
-// A saved layout is scaled once on load to fill the visible area, so no column sits off-screen
-// and a layout saved in a smaller window does not strand in the top-left corner.
-// WidgetGrid renders the desktop at max(1200 x 800, the viewport, extents + 40), so the budget
-// subtracts that 40 px margin. The saved file keeps its pixels until the user saves it again.
-function fitToWindow(doc: WorkspaceDoc): WorkspaceDoc {
+// A saved layout is scaled once on load to fill the measured desktop, so no column sits
+// off-screen and a layout saved in a smaller window does not strand in the top-left corner.
+// The saved file keeps its pixels until the user saves it again.
+function fitToWindow(doc: WorkspaceDoc, w: number, h: number): WorkspaceDoc {
   if (doc.widgets.length === 0) return doc;
-  const w = Math.max(1160, window.innerWidth - 98);
-  const h = Math.max(760, window.innerHeight - 298);
   const right = Math.max(0, ...doc.widgets.map((widget) => widget.geometry.x + widget.geometry.width));
   const bottom = Math.max(0, ...doc.widgets.map((widget) => widget.geometry.y + widget.geometry.height));
   const scale = Math.min(w / Math.max(right, 1), h / Math.max(bottom, 1));
@@ -142,9 +146,23 @@ function fitToWindow(doc: WorkspaceDoc): WorkspaceDoc {
     })),
   };
 }
+// An untouched default follows the viewport. Each window keeps its type, ticker, and settings.
+function relayoutDefault(doc: WorkspaceDoc, w: number, h: number): WorkspaceDoc {
+  const layout = defaultLayout(w, h);
+  if (layout.length !== doc.widgets.length) return doc;
+  let changed = false;
+  const widgets = doc.widgets.map((widget, index) => {
+    const { geometry } = layout[index];
+    if (widget.geometry.x === geometry.x && widget.geometry.y === geometry.y
+      && widget.geometry.width === geometry.width && widget.geometry.height === geometry.height) return widget;
+    changed = true;
+    return { ...widget, geometry };
+  });
+  return changed ? { ...doc, widgets } : doc;
+}
 function initialDraft(workspaces: WorkspaceDoc[], selected: string): WorkspaceDraft {
-  const docs = (workspaces.some((doc) => doc.id === DEFAULT_WORKSPACE_ID)
-    ? workspaces : [defaultWorkspace(selected), ...workspaces]).map(fitToWindow);
+  const docs = workspaces.some((doc) => doc.id === DEFAULT_WORKSPACE_ID)
+    ? workspaces : [defaultWorkspace(selected), ...workspaces];
   let activeId = DEFAULT_WORKSPACE_ID;
   try {
     const saved = window.localStorage.getItem(ACTIVE_KEY);
@@ -312,6 +330,28 @@ export default function Workspace(s: ShellState) {
     if (applied.outcomes.size) s.onWidgetOutcomes?.(applied.outcomes);
   }, [draft, current, s.events, s.setWorkspace, s.onWidgetOutcomes]);
 
+  // The first measure fits saved layouts to the real viewport. An untouched default reflows on
+  // every measure, so the starter layout always fills the screen.
+  const fitted = useRef(false);
+  function fitArea(width: number, height: number) {
+    const area = areaOf(width, height);
+    const first = !fitted.current;
+    fitted.current = true;
+    s.setWorkspace((d) => {
+      if (!d) return d;
+      let changed = false;
+      const docs = d.docs.map((doc) => {
+        const fresh = !d.dirty.includes(doc.id);
+        const starter = doc.id === DEFAULT_WORKSPACE_ID && doc.updated_at === null && fresh;
+        const next = starter ? relayoutDefault(doc, area.width, area.height)
+          : first && fresh ? fitToWindow(doc, area.width, area.height) : doc;
+        if (next !== doc) changed = true;
+        return next;
+      });
+      return changed ? { ...d, docs } : d;
+    });
+  }
+
   function update(change: (doc: WorkspaceDoc) => WorkspaceDoc) {
     if (!current) return;
     s.setWorkspace((d) => {
@@ -371,6 +411,7 @@ export default function Workspace(s: ShellState) {
   };
   const windows = (renderHome: (type: string, ticker?: string) => ReactNode) => (
     <WidgetGrid key={current.id} widgets={current.widgets} renderExtra={(widget) => renderHome(widget.type, widget.ticker) ?? extraPanel(s, widget)}
+      onViewport={fitArea}
       onChange={(widgets) => update((doc) => ({ ...doc, widgets }))}
       onRemove={(id) => update((doc) => ({ ...doc, widgets: doc.widgets.filter((w) => w.id !== id) }))}
       onParams={(id, params) => update((doc) => ({ ...doc, widgets: doc.widgets.map((w) => w.id === id ? { ...w, params } : w) }))}

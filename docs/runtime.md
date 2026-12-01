@@ -734,7 +734,8 @@ Watchlist, Portfolio, Agent, Theses, Alerts, Sessions, and Journal use the same 
 
 The default workspace starts with Watchlist, Portfolio, Price & volume, Markets, Company details, Market indexes, News, and Agent.
 Company details starts on its window ticker. A Markets row click switches it to that row.
-The client sizes that starter layout to the browser window once, when it builds the layout.
+The client measures the workspace viewport and fills it with that starter layout.
+An untouched default workspace reflows when the viewport changes size.
 The Agent window replaces the agent drawer, so chat moves and resizes like other windows.
 
 Create a named workspace with the **+** button after the workspace tabs.
@@ -758,7 +759,7 @@ Forms and menus handle Escape before the window.
 Focus a window title to use arrow keys for 10-pixel moves.
 Shift with an arrow key resizes the window by 10 pixels.
 The desktop scrolls when saved windows exceed the visible area.
-A saved layout scales on load to fill the visible area.
+A saved layout scales once on load to fill the measured viewport.
 
 `GET /api/workspaces` lists named documents.
 `PUT /api/workspaces/<uuid>` saves `{name, widgets}`.

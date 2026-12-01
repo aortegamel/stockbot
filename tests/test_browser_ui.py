@@ -1058,6 +1058,9 @@ def test_palette_keyboard_opens_ticker_workspace(browser: webdriver.Chrome) -> N
 
 def test_named_workspace_windows_persist_native_geometry(browser: webdriver.Chrome, local_ui: UI) -> None:
     wait = WebDriverWait(browser, 10)
+    # The desktop matches the visible workspace, so close the docked chat before dragging windows.
+    browser.find_element(By.CSS_SELECTOR, 'button[aria-label="Close agent drawer"]').click()
+    wait.until(EC.invisibility_of_element_located((By.CSS_SELECTOR, 'aside[aria-label="Agent drawer"]')))
     saves = local_ui[4]
     while not saves.empty():
         saves.get_nowait()

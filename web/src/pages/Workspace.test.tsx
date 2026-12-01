@@ -18,8 +18,8 @@ const container = () => dom.window.document.getElementById("root")!;
 const text = () => container().textContent ?? "";
 const ID = "a16ec102-2e68-49fb-b818-e9671a3d2474";
 const geometry = { x: 40, y: 50, width: 560, height: 360 };
-// A 1024 x 768 test window has a 1160 x 760 budget, so this 600 x 410 layout scales by 760 / 410.
-const fitted = { x: 74, y: 92, width: 1038, height: 667 };
+// A 1024 x 768 test window has a 1006 x 578 fallback budget, so this 600 x 410 layout scales by 578 / 410.
+const fitted = { x: 56, y: 70, width: 789, height: 507 };
 const widget = (type: string, id = type, ticker = "NVDA"): WorkspaceWidget => ({ id, type, ticker, geometry });
 const bar = (date: string, close: number): Candle => ({ t: Date.parse(date) / 1000, close, open: close, high: close, low: close, vol: 1 });
 
@@ -185,7 +185,7 @@ describe("Named workspace", () => {
     expect(copied.widgets.map((w) => w.type).sort()).toEqual(["news", "price-volume"]);
     const copiedNews = copied.widgets.find((w) => w.type === "news")!;
     expect(copiedNews.ticker).toBe("AAPL");
-    expect(copiedNews.geometry).toEqual({ ...fitted, x: 84 });
+    expect(copiedNews.geometry).toEqual({ ...fitted, x: 66 });
     expect(copied.widgets.find((w) => w.type === "price-volume")?.params).toEqual(source[1].params);
     expect(copied.widgets.every((w) => !source.some((original) => original.id === w.id))).toBe(true);
     await click(find('[aria-label="Remove News · AAPL"]'));
@@ -195,7 +195,7 @@ describe("Named workspace", () => {
     expect(find('[aria-label="News · AAPL"]').textContent).toContain("New chip");
     await click(button("Save"));
     expect(server.docs[DEFAULT_WORKSPACE_ID].widgets).toHaveLength(2);
-    expect(server.docs[DEFAULT_WORKSPACE_ID].widgets.find((w) => w.type === "news")?.geometry.x).toBe(84);
+    expect(server.docs[DEFAULT_WORKSPACE_ID].widgets.find((w) => w.type === "news")?.geometry.x).toBe(66);
     await click(button("+"));
     expect(find<HTMLInputElement>('input[type="checkbox"]').checked).toBe(false);
     await type('[aria-label="Workspace name"]', "Blank");
@@ -282,29 +282,29 @@ describe("Named workspace", () => {
     await key(handle, "ArrowRight");
     await key(handle, "ArrowDown", true);
     await click(button("Save"));
-    expect(server.saved().widgets[0].geometry).toEqual({ ...fitted, x: 84, height: 677 });
+    expect(server.saved().widgets[0].geometry).toEqual({ ...fitted, x: 66, height: 517 });
     await reload();
     await key(find('[aria-label="Move or resize News · NVDA"]'), "ArrowLeft");
     await click(button("Save"));
-    // The 1122 x 769 saved layout fits down to the 760 px budget on reload.
-    expect(server.saved().widgets[0].geometry).toEqual({ x: 73, y: 90, width: 1025, height: 669 });
+    // The 855 x 587 saved layout fits down to the 1006 x 578 budget on reload.
+    expect(server.saved().widgets[0].geometry).toEqual({ x: 54, y: 68, width: 776, height: 509 });
   });
 
   test("scales a saved layout that is wider than the window on load", async () => {
-    // A 1024 px window has a 1160 x 760 budget, so a 2800 px wide layout scales by 1160/2800.
+    // A 1024 px window has a 1006 x 578 fallback budget, so a 2800 px wide layout scales by 1006/2800.
     serve([{ ...widget("news"), geometry: { x: 0, y: 0, width: 2800, height: 600 } }]);
     await render(<Page />);
     const frame = find('[aria-label="Move or resize News · NVDA"]').closest(".react-draggable") as HTMLElement;
-    expect(frame.style.width).toBe("1160px");
-    expect(frame.style.height).toBe("248px");
+    expect(frame.style.width).toBe("1005px");
+    expect(frame.style.height).toBe("215px");
   });
 
   test("scales a saved layout smaller than the window up to fill it", async () => {
     serve([widget("news")]);
     await render(<Page />);
     const frame = find('[aria-label="Move or resize News · NVDA"]').closest(".react-draggable") as HTMLElement;
-    expect(frame.style.width).toBe("1038px");
-    expect(frame.style.height).toBe("667px");
+    expect(frame.style.width).toBe("789px");
+    expect(frame.style.height).toBe("507px");
   });
 
   test("keeps window geometry inside its minimum bounds", async () => {
@@ -313,7 +313,7 @@ describe("Named workspace", () => {
     const handle = find('[aria-label="Move or resize News · NVDA"]');
     await key(handle, "ArrowLeft");
     await key(handle, "ArrowUp");
-    // The load fits the 280 x 180 layout up to the 1160 x 760 budget; shrink it back past both minimums.
+    // The load fits the 280 x 180 layout up to the 1006 x 578 budget; shrink it back past both minimums.
     for (let i = 0; i < 90; i += 1) await key(handle, "ArrowLeft", true);
     for (let i = 0; i < 90; i += 1) await key(handle, "ArrowUp", true);
     await click(button("Save"));

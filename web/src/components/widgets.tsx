@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { Rnd } from "react-rnd";
 import { WIDGET_TYPES } from "../../../needle-harness/lib/agent/types";
 import { fetchCandles, fetchFilings, fetchWidgetData, type Candle, type FilingItem, type WidgetData, type WorkspaceWidget } from "../lib/market-data";
@@ -272,6 +272,11 @@ const WidgetFrame = memo(function WidgetFrame({ widget, focused, hidden, viewpor
       disableDragging={focused}
       enableResizing={!focused}
       resizeHandleComponent={{ bottomRight: <span data-workspace-resize="bottom-right" aria-label={`Resize ${label}`} style={{ display: "block", width: "100%", height: "100%" }} /> }}
+      resizeHandleStyles={{
+        top: { top: 0 }, right: { right: 0 }, bottom: { bottom: 0 }, left: { left: 0 },
+        topLeft: { top: 0, left: 0 }, topRight: { top: 0, right: 0 },
+        bottomLeft: { bottom: 0, left: 0 }, bottomRight: { bottom: 0, right: 0 },
+      }}
       onDragStart={() => onRaise(widget.id)}
       onResizeStart={() => onRaise(widget.id)}
       onDragStop={(_, data) => onGeometry(widget.id, boundedGeometry({ ...widget.geometry, x: data.x, y: data.y }))}
@@ -317,7 +322,7 @@ function freeEscape(e: KeyboardEvent): boolean {
 }
 
 // Geometry and stacking change only through onChange. Focus does not change saved geometry.
-export function WidgetGrid({ widgets, renderExtra, onChange, onRemove, onParams, onType, onTicker }: {
+export function WidgetGrid({ widgets, renderExtra, onChange, onRemove, onParams, onType, onTicker, onViewport }: {
   widgets: WorkspaceWidget[] | null;
   renderExtra: (widget: WorkspaceWidget) => ReactNode;
   onChange: (widgets: WorkspaceWidget[]) => void;
@@ -325,17 +330,27 @@ export function WidgetGrid({ widgets, renderExtra, onChange, onRemove, onParams,
   onParams: (id: string, params: Record<string, unknown>) => void;
   onType: (id: string, type: string) => void;
   onTicker: (id: string, ticker: string) => void;
+  onViewport?: (width: number, height: number) => void;
 }) {
   const [focused, setFocused] = useState<string | null>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState<Geometry>({ x: 0, y: 0, width: 1200, height: 800 });
+  const report = useRef(onViewport);
+  report.current = onViewport;
+  const reported = useRef({ width: -1, height: -1 });
   const focus = useCallback((id: string) => setFocused((previous) => previous === id ? null : id), []);
   const visible = widgets ?? [];
   const focusing = focused !== null && visible.some((w) => w.id === focused);
-  useEffect(() => {
+  // A layout effect measures before paint, so a saved layout fits without a visible jump.
+  useLayoutEffect(() => {
     const element = viewportRef.current;
     if (!element) return;
-    const measure = () => setViewport({ x: element.scrollLeft, y: element.scrollTop, width: element.clientWidth, height: element.clientHeight });
+    const measure = () => {
+      setViewport({ x: element.scrollLeft, y: element.scrollTop, width: element.clientWidth, height: element.clientHeight });
+      if (reported.current.width === element.clientWidth && reported.current.height === element.clientHeight) return;
+      reported.current = { width: element.clientWidth, height: element.clientHeight };
+      report.current?.(element.clientWidth, element.clientHeight);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
@@ -365,8 +380,8 @@ export function WidgetGrid({ widgets, renderExtra, onChange, onRemove, onParams,
     if (same && widgets.at(-1)?.id === id) return;
     onChange([...widgets.filter((item) => item.id !== id), { ...widget, geometry }]);
   }
-  const width = Math.max(1200, viewport.width, ...visible.map((widget) => widget.geometry.x + widget.geometry.width + 40));
-  const height = Math.max(800, viewport.height, ...visible.map((widget) => widget.geometry.y + widget.geometry.height + 40));
+  const width = Math.max(viewport.width, ...visible.map((widget) => widget.geometry.x + widget.geometry.width));
+  const height = Math.max(viewport.height, ...visible.map((widget) => widget.geometry.y + widget.geometry.height));
   // Keep browser nodes stable. Moving a focused node cancels native clicks and keyboard focus.
   const windows = visible.map((widget, order) => ({ widget, order }))
     .sort((a, b) => a.widget.id.localeCompare(b.widget.id));
